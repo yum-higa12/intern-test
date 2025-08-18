@@ -1,10 +1,11 @@
 const express = require('express');
-require('dotenv').config();
 const morgan = require('morgan');
 const mysql = require('mysql2/promise');
 const app = express();
+const cors = requrie('cors')
 const port = process.env.PORT||3000;
 const CUSTOME_API_KEY = process.env.CUSTOME_API_KEY;
+
 
 function checkApiKey(req, res, next) {
   const token = req.get('x-api-key');
