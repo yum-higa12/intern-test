@@ -10,4 +10,4 @@ RUN addgroup -g 1001 app && adduser -S -u 1001 -G app app && chown -R app:app /a
 USER app
 
 EXPOSE 3000
-CMD ["npm", "start"]
+CMD [ "sh", "-c", "npm ci && npm run dev" ]

@@ -1,17 +1,22 @@
-FROM node:20-alpine
+FROM node:20-alpine AS builder
 
-RUN addgroup -S app & adduser -S app -G app
+RUN addgroup -S app && adduser -S app -G app
 USER app
 
 WORKDIR /app
 
 COPY --chown=app:app package*.json ./
-RUN npm ci
+RUN npm ci 
 COPY --chown=app:app . .
 
-EXPOSE 5173
+CMD ["npm", "run", "build"]
 
-CMD ["npm", "run", "dev", "--", "--host", "--port", "5173"]
+FROM nginx:alpine
 
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+EXPOSE 80
+
+CMD ["nginx", "-g","daemon off;"]
 
