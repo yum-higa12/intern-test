@@ -14,7 +14,7 @@ app.use(express.json());
 
 
 app.use(cors({
-  origin: [process.env.FRONT_URL || 'http://localhost:5173', 'http://frontend:5173'],
+  origin: [process.env.FRONT_URL || 'http://localhost:5173', 'http://frontend:5173','http://localhost:8080'],
   credentials: true
 }));
 
@@ -50,6 +50,76 @@ app.get('/api', checkApiKey, (_req, res) => {
   });
 });
 
+app.get('/api/win-counts', async (_req, res) => {
+  let connection;
+  try{
+    connection = await mysql.createConnection({
+      host: process.env.DB_HOST || 'localhost',
+      port: Number(process.env.DB_PORT) || 3306,
+      user: process.env.DB_USER || 'root',
+      password: process.env.DB_PASSWORD || '',
+      database: process.env.DB_NAME || 'test',
+    });
+    const [rows] = await connection.query(
+      'SELECT player, wins FROM win_counts'
+    );
+    const result = {X: 0,O: 0};
+    rows.forEach(row =>{
+      result[row.player] =row.wins;
+    });
+    res.json({success:true,winCounts: result});
+  }catch(err){
+    console.error('database error: ',err);
+    res.status(500).json({success: false,error: 'database error',message: err.message});
+  }finally{
+    if(connection) await connection.end();
+  }
+});
+
+app.post('/api/win-counts', async (req, res) => {
+  const { player } = req.body;
+  if (!['X', 'O'].includes(player)) {
+    return res.status(400).json({ success: false, error: 'Invalid player' });
+  }
+
+  let connection;
+  try {
+    connection = await mysql.createConnection({
+      host: process.env.DB_HOST || 'db',       
+      port: Number(process.env.DB_PORT) || 3306,
+      user: process.env.DB_USER || 'root',
+      password: process.env.DB_PASSWORD || '',
+      database: process.env.DB_NAME || 'test',
+    });
+
+
+    await connection.query(
+      'INSERT INTO win_counts (player, wins) VALUES (?, 1) ON DUPLICATE KEY UPDATE wins = wins + 1',
+      [player]
+    );
+
+    const [rows] = await connection.query('SELECT player, wins FROM win_counts');
+
+  
+    const result = { X: 0, O: 0 };
+    for (const row of rows) {
+      if (row.player === 'X' || row.player === 'O') {
+        result[row.player] = row.wins;
+      }
+    }
+
+    res.json({ success: true, winCounts: result });
+  } catch (err) {
+    console.error('win-counts error:', err);
+    res.status(500).json({
+      success: false,
+      error: 'Database error',
+      message: err instanceof Error ? err.message : String(err),
+    });
+  } finally {
+    if (connection) await connection.end();
+  }
+});
 
 app.get('/api/db', checkApiKey, async (_req, res) => {
   let connection;

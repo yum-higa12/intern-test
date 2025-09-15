@@ -1,5 +1,9 @@
 FROM node:20-alpine AS builder
 
+
+ARG VITE_API_KEY=""
+ENV VITE_API_KEY=$VITE_API_KEY
+
 RUN addgroup -S app && adduser -S app -G app
 USER app
 
@@ -9,7 +13,8 @@ COPY --chown=app:app package*.json ./
 RUN npm ci 
 COPY --chown=app:app . .
 
-CMD ["npm", "run", "build"]
+
+RUN npm run build
 
 FROM nginx:alpine
 
