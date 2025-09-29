@@ -2,6 +2,7 @@ const express = require('express');
 const morgan = require('morgan');
 const mysql = require('mysql2/promise');
 const cors = require('cors'); 
+const path = require('path');
 require('dotenv').config(); 
 
 const app = express();
@@ -13,10 +14,16 @@ app.use(morgan('dev'));
 app.use(express.json());
 
 
-app.use(cors({
-  origin: [process.env.FRONT_URL || 'http://localhost:5173', 'http://frontend:5173','http://localhost:8080'],
-  credentials: true
-}));
+// app.use(cors({
+//   origin: [process.env.FRONT_URL || 'http://localhost:5173','http://localhost:8080'],
+//   credentials: true
+// }));
+
+const clientDir = path.join(__dirname,'..','frontend','dist');
+app.use('/assets', express.static(path.join(clientDir,'assets')));
+app.get(/^\/(?!api).*/, (_req, res) => {
+  res.sendFile(path.join(clientDir, 'index.html'));
+});
 
 function checkApiKey(req, res, next) {
   const token = req.get('x-api-key');

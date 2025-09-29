@@ -1,5 +1,0 @@
-DB_PORT=3306
-DB_NAME=appdb
-DB_PASSWORD=app_pw
-DB_HOST=db
-DB_USER=app

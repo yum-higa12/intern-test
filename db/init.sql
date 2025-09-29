@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS win_counts (
+CREATE TABLE IF NOT EXISTS win_counts ( 
   player ENUM('X','O') NOT NULL PRIMARY KEY,
   wins INT NOT NULL DEFAULT 0
 );
@@ -20,3 +20,4 @@ ON DUPLICATE KEY UPDATE wins = wins;
 INSERT INTO messages(message) VALUES
 ('Hello from MySQL'),
 ('Docker Compose + Workbench ready');
+
